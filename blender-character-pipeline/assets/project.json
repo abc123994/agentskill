@@ -1,0 +1,59 @@
+{
+  "schema": 2,
+  "character": "",
+  "scope": {
+    "target": "",
+    "stop_after": "",
+    "excluded": [],
+    "deliverables": []
+  },
+  "inputs": [],
+  "views": [],
+  "decisions": [],
+  "protected": [],
+  "allowed_changes": [],
+  "stages": [],
+  "record_example": {
+    "stage": "V01",
+    "revision": 1,
+    "status": "planned",
+    "source_sha256": "",
+    "candidate": "",
+    "candidate_sha256": "",
+    "criteria": [],
+    "assumptions": [],
+    "negative_tests": [],
+    "technical": {
+      "status": "pending",
+      "evidence": []
+    },
+    "visual": {
+      "status": "pending",
+      "views": [],
+      "observations": [],
+      "blockers": []
+    },
+    "review": {
+      "required": null,
+      "status": "pending",
+      "record": ""
+    },
+    "residual_differences": [],
+    "retest": [],
+    "next": ""
+  },
+  "profile": {
+    "body_plan": "custom",
+    "locomotion": [],
+    "modules": [],
+    "neutral_pose": "",
+    "units": "",
+    "axes": {
+      "up": "",
+      "forward": ""
+    },
+    "landmarks": {},
+    "contacts": [],
+    "not_applicable": []
+  }
+}
