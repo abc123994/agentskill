@@ -1,41 +1,64 @@
-"""Create a fresh character ledger. Never edit an existing directory."""
+"""Create a new task-based character project. Never modify an existing project."""
+import argparse
+import hashlib
+import json
 from pathlib import Path
-import argparse, hashlib, json
+
+
+def nonempty(value):
+    value = value.strip()
+    if not value:
+        raise argparse.ArgumentTypeError("Expected non-empty text.")
+    return value
+
 
 def digest(path):
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for block in iter(lambda: f.read(1048576), b""):
-            h.update(block)
+    with path.open("rb") as stream:
+        h = hashlib.sha256()
+        for chunk in iter(lambda: stream.read(1048576), b""):
+            h.update(chunk)
     return h.hexdigest()
 
+
 def main():
-    a = argparse.ArgumentParser(description=__doc__)
-    a.add_argument("directory", type=Path)
-    a.add_argument("--name", required=True)
-    a.add_argument("--stop", required=True, choices=["V%02d"%i for i in range(1,13)])
-    a.add_argument("--input", type=Path, action="append", default=[])
-    a.add_argument("--profile",default="custom",help="body plan or hybrid label")
-    a.add_argument("--motion",action="append",default=[],help="one requested movement per flag")
-    x = a.parse_args()
-    root = x.directory.expanduser()
-    if not x.name.strip() or root.exists() or root.is_symlink():
-        a.error("Provide a name and a NEW directory, not an existing project.")
-    data = json.loads((Path(__file__).resolve().parents[1]/"assets/project.json").read_text(encoding="utf8"))
-    for p in x.input:
-        p = p.expanduser().resolve()
-        if not p.is_file():
-            a.error("Not a file: "+str(p))
-        data["inputs"].append({"path":str(p), "sha256":digest(p)})
-    data["character"] = x.name
-    data["profile"].update(body_plan=x.profile,locomotion=x.motion)
-    data["scope"]["stop_after"] = x.stop
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("--name", required=True, type=nonempty)
+    parser.add_argument("--goal", type=nonempty, help="Requested result in the user's words")
+    parser.add_argument("--stop", type=nonempty, help="Optional stopping point, including legacy Vxx")
+    parser.add_argument("--profile", type=nonempty, help="Optional description of this character")
+    parser.add_argument("--input", type=Path, action="append", default=[])
+    for flag in ("motion", "protect", "allow", "deliver"):
+        parser.add_argument("--" + flag, type=nonempty, action="append", default=[])
+    args = parser.parse_args()
+    if not (args.goal or args.stop):
+        parser.error("Supply --goal or a specific --stop.")
+    root = args.directory.expanduser()
+    if root.exists() or root.is_symlink():
+        parser.error("Choose a new directory. Existing projects are never overwritten.")
+
+    template = Path(__file__).resolve().parents[1] / "assets" / "project.json"
+    data = json.loads(template.read_text(encoding="utf-8"))
+    data["character"] = args.name
+    data["scope"].update(target=args.goal or "", stop_after=args.stop or "",
+                         deliverables=args.deliver)
+    data["profile"].update(body_plan=args.profile or "", locomotion=args.motion)
+    data["protected"] = args.protect
+    data["allowed_changes"] = args.allow
+    for supplied in args.input:
+        path = supplied.expanduser().resolve()
+        if not path.is_file():
+            parser.error(f"Not a file: {path}")
+        data["inputs"].append({"path": str(path), "sha256": digest(path)})
+
     root.mkdir(parents=True, exist_ok=False)
-    for folder in ("stages","audit","renders","delivery"):
-        (root/folder).mkdir()
-    with (root/"project.json").open("x",encoding="utf8") as f:
-        json.dump(data,f,ensure_ascii=False,indent=2)
-    print(root/"project.json")
+    for folder in ("work", "audit", "renders", "delivery"):
+        (root / folder).mkdir()
+    with (root / "project.json").open("x", encoding="utf-8") as stream:
+        json.dump(data, stream, ensure_ascii=False, indent=2)
+        stream.write("\n")
+    print(root / "project.json")
+
 
 if __name__ == "__main__":
     main()

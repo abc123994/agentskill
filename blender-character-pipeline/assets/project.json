@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "character": "",
   "scope": {
     "target": "",
@@ -9,51 +9,19 @@
   },
   "inputs": [],
   "views": [],
-  "decisions": [],
-  "protected": [],
-  "allowed_changes": [],
-  "stages": [],
-  "record_example": {
-    "stage": "V01",
-    "revision": 1,
-    "status": "planned",
-    "source_sha256": "",
-    "candidate": "",
-    "candidate_sha256": "",
-    "criteria": [],
-    "assumptions": [],
-    "negative_tests": [],
-    "technical": {
-      "status": "pending",
-      "evidence": []
-    },
-    "visual": {
-      "status": "pending",
-      "views": [],
-      "observations": [],
-      "blockers": []
-    },
-    "review": {
-      "required": null,
-      "status": "pending",
-      "record": ""
-    },
-    "residual_differences": [],
-    "retest": [],
-    "next": ""
-  },
   "profile": {
-    "body_plan": "custom",
+    "body_plan": "",
     "locomotion": [],
-    "modules": [],
     "neutral_pose": "",
     "units": "",
-    "axes": {
-      "up": "",
-      "forward": ""
-    },
+    "axes": {},
     "landmarks": {},
-    "contacts": [],
-    "not_applicable": []
-  }
+    "contacts": []
+  },
+  "protected": [],
+  "allowed_changes": [],
+  "requirements": [],
+  "assumptions": [],
+  "decisions": [],
+  "iterations": []
 }
